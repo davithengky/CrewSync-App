@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required by the Flutter tooling to communicate with the running app. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Local development only. Release builds must use HTTPS. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>
