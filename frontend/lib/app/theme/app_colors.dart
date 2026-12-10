@@ -17,6 +17,10 @@ abstract final class AppColors {
   static const Color textSecondary = Color(0xFF64748B);
   static const Color textMuted = Color(0xFF94A3B8);
 
+  // Elevated & semantic
+  static const Color backgroundElevated = Color(0xFFF8FAFC);
+  static const Color error = Color(0xFFDC2626);
+
   // Semantic
   static const Color success = Color(0xFF16A34A);
   static const Color successLight = Color(0xFFDCFCE7);

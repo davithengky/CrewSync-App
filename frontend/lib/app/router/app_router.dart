@@ -7,6 +7,10 @@ import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/dashboard/presentation/pages/owner_dashboard_page.dart';
+import '../../features/dashboard/presentation/pages/hr_dashboard_page.dart';
+import '../../features/dashboard/presentation/pages/supervisor_dashboard_page.dart';
+import '../../features/dashboard/presentation/pages/employee_dashboard_page.dart';
 import '../../shared/widgets/module_placeholder_page.dart';
 import 'role_shell.dart';
 import 'route_access.dart';
@@ -78,54 +82,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             name: RouteNames.ownerDashboard,
             path: RoutePaths.ownerDashboard,
-            builder: (context, state) => const ModulePlaceholderPage(
-              title: 'Dashboard Owner',
-              description:
-                  'Dashboard Owner akan diimplementasikan pada Sprint 2 '
-                  'dengan ringkasan operasional perusahaan.',
-              icon: Icons.dashboard_outlined,
-              showSessionInfo: true,
-              showLogout: true,
-            ),
+            builder: (context, state) => const OwnerDashboardPage(),
           ),
           GoRoute(
             name: RouteNames.hrDashboard,
             path: RoutePaths.hrDashboard,
-            builder: (context, state) => const ModulePlaceholderPage(
-              title: 'Dashboard HR',
-              description:
-                  'Dashboard HR akan diimplementasikan pada Sprint 2 dengan '
-                  'ringkasan karyawan, jadwal, dan absensi.',
-              icon: Icons.dashboard_outlined,
-              showSessionInfo: true,
-              showLogout: true,
-            ),
+            builder: (context, state) => const HrDashboardPage(),
           ),
           GoRoute(
             name: RouteNames.supervisorDashboard,
             path: RoutePaths.supervisorDashboard,
-            builder: (context, state) => const ModulePlaceholderPage(
-              title: 'Dashboard Supervisor',
-              description:
-                  'Dashboard Supervisor akan diimplementasikan pada Sprint 2 '
-                  'dengan ringkasan tim, tugas, dan kehadiran.',
-              icon: Icons.dashboard_outlined,
-              showSessionInfo: true,
-              showLogout: true,
-            ),
+            builder: (context, state) => const SupervisorDashboardPage(),
           ),
           GoRoute(
             name: RouteNames.employeeDashboard,
             path: RoutePaths.employeeDashboard,
-            builder: (context, state) => const ModulePlaceholderPage(
-              title: 'Dashboard Karyawan',
-              description:
-                  'Dashboard Karyawan akan diimplementasikan pada Sprint 2 '
-                  'dengan jadwal, absensi, dan tugas harian Anda.',
-              icon: Icons.dashboard_outlined,
-              showSessionInfo: true,
-              showLogout: true,
-            ),
+            builder: (context, state) => const EmployeeDashboardPage(),
           ),
           for (final module in _modules)
             GoRoute(

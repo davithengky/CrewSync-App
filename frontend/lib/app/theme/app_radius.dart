@@ -7,4 +7,7 @@ abstract final class AppRadius {
   static const double bottomSheet = 20;
   static const double dialog = 16;
   static const double badge = 999;
+  static const double small = 8;
+  static const double large = 18;
+  static const double pill = 999;
 }

@@ -87,11 +87,15 @@ void main() {
     final storage = await pumpCrewSyncApp(tester);
     await loginWith(tester, 'owner@crewsync.test');
 
-    final logoutButton = find.widgetWithText(FilledButton, 'Keluar');
-    await tester.ensureVisible(logoutButton);
-    await tester.tap(logoutButton);
+    // Navigate to "More" (Lainnya) tab to access logout button
+    await tester.tap(find.text('Lainnya').last);
     await tester.pumpAndSettle();
 
+    // Tap the logout button
+    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+    await tester.pumpAndSettle();
+
+    // Confirm logout in the dialog
     await tester.tap(find.widgetWithText(TextButton, 'Keluar'));
     await tester.pumpAndSettle();
 
