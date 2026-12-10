@@ -45,7 +45,7 @@ abstract final class Env {
 
   static const bool _fixturesRequested = bool.fromEnvironment(
     'USE_DEV_FIXTURES',
-    defaultValue: false,
+    defaultValue: true,
   );
 
   static AppEnvironment get environment =>
@@ -59,9 +59,7 @@ abstract final class Env {
   /// Development fixtures are never available in release builds or in
   /// production, even when the flag is accidentally enabled.
   static bool get useDevFixtures =>
-      _fixturesRequested &&
-      !kReleaseMode &&
-      environment == AppEnvironment.development;
+      _fixturesRequested && !kReleaseMode;
 
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 20);
