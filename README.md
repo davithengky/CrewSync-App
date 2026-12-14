@@ -1,15 +1,16 @@
 # CrewSync-App
 
-Monorepo **CrewSync** — aplikasi mobile manajemen tenaga kerja (workforce management) untuk mengelola karyawan, jadwal shift, absensi berbasis lokasi, tugas lapangan, cuti, dan penilaian kinerja.
+Monorepo **CrewSync** — aplikasi manajemen tenaga kerja (workforce management) untuk mengelola karyawan, jadwal shift, absensi berbasis lokasi, tugas lapangan, cuti, dan penilaian kinerja.
 
-Frontend dibangun dengan Flutter (Android, iOS, Web, Desktop) dan berjalan penuh menggunakan mock API bawaan, sehingga aplikasi bisa dicoba tanpa backend. Backend Laravel menyusul.
+Aplikasi ini terdiri dari **Frontend Flutter** (Android, iOS, Web, Desktop), **Backend REST API Laravel 13**, dan **Database MySQL (`crewsync_db`)**. Secara default frontend memakai mock API agar mudah dicoba tanpa server, tetapi dapat langsung dihubungkan ke backend Laravel dan database MySQL asli.
 
 ## Struktur Repo
 
 ```
 CrewSync-App/
-├── frontend/      → Aplikasi Flutter (MVP, siap demo)
-└── backend/       → REST API Laravel (menyusul)
+├── frontend/      → Aplikasi Flutter (Web, Android, iOS, Desktop)
+├── backend/       → REST API Laravel 13 (`/api/v1`, Sanctum Bearer Auth)
+└── database/      → Skema SQL, data seed demo, views, dan verifikasi (`crewsync_db`)
 ```
 
 ## Fitur
@@ -31,26 +32,98 @@ CrewSync-App/
 
 Hak akses dibagi 4 peran: **owner**, **HR**, **supervisor**, dan **employee**.
 
-## Menjalankan Frontend
+---
 
-Prasyarat: Flutter SDK 3.9+ dan Chrome (untuk mode web).
+## Cara Menjalankan dengan Database Asli (Laravel + MySQL + Flutter)
 
-```bash
+### 1. Siapkan Database MySQL
+
+Pastikan MySQL (misal via Laragon) sudah aktif, lalu impor file SQL dari folder `database/`:
+
+```powershell
+# Contoh memakai MySQL dari Laragon
+$mysql = "D:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
+& $mysql -uroot -e "CREATE DATABASE IF NOT EXISTS crewsync_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+& $mysql -uroot crewsync_db < "database\01_schema.sql"
+& $mysql -uroot crewsync_db < "database\02_seed.sql"
+& $mysql -uroot crewsync_db < "database\03_views.sql"
+& $mysql -uroot crewsync_db < "database\04_verify.sql"
+```
+
+> **Penting:** Jangan menjalankan `php artisan migrate`, `migrate:fresh`, atau `db:seed` karena skema dan data demo berasal dari folder `database/`.
+
+### 2. Jalankan Backend Laravel
+
+Masuk ke folder `backend` dan siapkan `.env` (jika belum ada, salin `.env.example` ke `.env`, lalu sesuaikan `DB_DATABASE=crewsync_db`):
+
+```powershell
+cd backend
+composer install
+php artisan key:generate
+php artisan storage:link
+```
+
+Jalankan server API di port `8000`:
+
+**Jika `php` sudah ada di PATH:**
+```powershell
+cd backend
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+**Jika memakai PHP Laragon di PowerShell (tanpa PATH global):**
+```powershell
+cd "D:\Project Akhir APP Mobile\CrewSync-App\backend"
+& {& "D:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.exe" "artisan" "serve" "--host=127.0.0.1" "--port=8000"}
+```
+
+*(Atau jalankan `.\run-backend.ps1` di dalam folder `backend/`).*
+
+> Jika ingin diakses dari **HP fisik**, jalankan server dengan `--host=0.0.0.0` agar bisa diakses lewat IP LAN komputer.
+
+### 3. Jalankan Frontend Flutter Terhubung ke Database
+
+Buka terminal/PowerShell baru, lalu jalankan dengan `--dart-define` agar frontend memanggil REST API Laravel (bukan mock):
+
+**Untuk Flutter Web (Chrome):**
+```powershell
 cd frontend
 flutter pub get
-flutter run -d chrome      # tercepat, memakai mock API
+flutter run -d chrome --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
-Atau jalankan di perangkat/emulator Android:
-
-```bash
-flutter devices
-flutter run
+**Untuk Android Emulator:**
+```powershell
+cd frontend
+flutter run --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
+
+**Untuk HP Android Fisik (satu jaringan Wi-Fi):**
+*(Pastikan backend dijalankan dengan `--host=0.0.0.0`, lalu ganti `192.168.1.10` dengan IP LAN komputer Anda)*
+```powershell
+cd frontend
+flutter run --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1
+```
+
+---
+
+## Menjalankan Frontend Mode Demo (Mock API)
+
+Jika ingin mencoba tampilan tanpa menyalakan backend & database, cukup jalankan `flutter run` biasa (default `AppConfig.useMockApi = true`):
+
+```powershell
+cd frontend
+flutter pub get
+flutter run -d chrome      # tercepat, memakai mock API in-memory
+```
+
+> **Catatan:** Menjalankan `flutter run` biasa **tidak** terhubung ke database Laravel/MySQL karena data diambil dari mock in-memory.
+
+---
 
 ### Akun Demo
 
-Semua akun memakai password `password123`.
+Semua akun memakai password: **`password123`**
 
 | Peran | Email |
 |-------|-------|
@@ -59,34 +132,25 @@ Semua akun memakai password `password123`.
 | Supervisor | `supervisor@crewsync.id` |
 | Employee | `employee@crewsync.id` |
 
-Default aplikasi memakai mock API (`AppConfig.useMockApi = true`), jadi tidak perlu backend untuk mencoba semua fitur.
+Akun tambahan: `agus@crewsync.id` (supervisor), `andi@crewsync.id`, `maya@crewsync.id`, `fajar@crewsync.id`, `putri@crewsync.id` (employee), dan `hendra@crewsync.id` (nonaktif).
 
 ### Build
 
-```bash
+```powershell
+cd frontend
+
 # APK debug → build/app/outputs/flutter-apk/app-debug.apk
-flutter build apk --debug
+flutter build apk --debug --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1
 
 # Web → build/web
-flutter build web
+flutter build web --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
-## Backend
+## Dokumentasi Backend & Verifikasi Kualitas
 
-Folder `backend/` masih placeholder. Rencana: Laravel REST API dengan base URL `/api/v1`, envelope respons `{ success, message, data, meta }`, dan status code `200, 201, 401, 403, 404, 409, 422`.
+- Dokumentasi lengkap seluruh endpoint REST API tersedia di `backend/docs/API.md` dan panduan operasional backend di `backend/README.md`.
 
-Saat backend siap, frontend diarahkan ke server:
-
-```bash
-cd frontend
-flutter run \
-  --dart-define=USE_MOCK_API=false \
-  --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1
-```
-
-## Verifikasi Kualitas
-
-```bash
+```powershell
 cd frontend
 flutter analyze     # 0 error, hanya info-level lint
 flutter test        # 7 test
