@@ -17,3 +17,10 @@ desktop.ini
 docs/
 frontend/docs/
 frontend/AUDIT_REPORT_ID.md
+
+# Dokumentasi API backend tetap di-commit
+!backend/docs/
+!backend/docs/**
+
+# Contoh konfigurasi environment tetap di-commit
+!**/.env.example
