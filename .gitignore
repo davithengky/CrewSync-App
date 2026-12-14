@@ -1,0 +1,19 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment
+.env
+.env.*
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dokumentasi lokal (tidak dipublikasikan)
+docs/
+frontend/docs/
+frontend/AUDIT_REPORT_ID.md
